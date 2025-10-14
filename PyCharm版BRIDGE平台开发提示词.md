@@ -1,0 +1,1268 @@
+
+# BRIDGE招聘平台 - PyCharm + Augment 开发指南
+
+## 🎯 项目概述
+开发连接中国企业与巴西求职者的招聘平台MVP。使用Next.js 14 + Supabase + TypeScript实现。
+
+---
+
+## 📊 开发环境信息
+
+**已安装：**
+- ✅ Node.js 22.11.0
+- ✅ Yarn 1.22.22
+- ✅ PyCharm 2024.3.6 Professional
+
+**使用工具：**
+- IDE: PyCharm Professional（已有Augment插件）
+- 包管理器: **Yarn**（不使用npm）
+- 终端: PyCharm内置终端
+
+---
+
+## 🛠️ 技术栈
+
+### 前端
+- **Next.js 14** (App Router) - React全栈框架
+- **TypeScript** - 类型安全
+- **Tailwind CSS** - 样式框架
+- **shadcn/ui** - UI组件库（基于Radix UI）
+
+### 后端
+- **Supabase** - 云端PostgreSQL数据库 + 认证 + 文件存储（无需本地安装）
+- **Next.js API Routes** - 后端接口
+
+### 部署
+- **Vercel** - 前端托管（免费HTTPS）
+- **Supabase Cloud** - 数据库托管（免费500MB）
+
+---
+
+## 📁 项目架构
+
+```
+bridge-platform/
+├── app/                          # Next.js App Router页面
+│   ├── (auth)/                   # 认证相关页面组
+│   │   ├── login/page.tsx        # 登录页
+│   │   ├── register/page.tsx     # 注册页
+│   │   └── layout.tsx            # 认证布局
+│   ├── (marketing)/              # 营销页面组
+│   │   ├── page.tsx              # 首页Landing Page
+│   │   └── layout.tsx            # 营销布局
+│   ├── jobseeker/                # 求职者端
+│   │   ├── dashboard/page.tsx
+│   │   ├── profile/page.tsx
+│   │   └── applications/page.tsx
+│   ├── employer/                 # 企业端
+│   │   ├── dashboard/page.tsx
+│   │   ├── profile/page.tsx
+│   │   ├── jobs/
+│   │   │   ├── page.tsx
+│   │   │   ├── new/page.tsx
+│   │   │   └── [id]/edit/page.tsx
+│   │   └── applications/page.tsx
+│   ├── jobs/                     # 公共职位浏览
+│   │   ├── page.tsx
+│   │   ├── [id]/page.tsx
+│   │   └── [id]/apply/page.tsx
+│   ├── api/                      # API路由
+│   │   ├── auth/
+│   │   ├── jobs/
+│   │   └── applications/
+│   ├── layout.tsx                # 根布局
+│   └── globals.css               # 全局样式
+├── components/                   # 可复用组件
+│   ├── ui/                       # shadcn组件（自动生成）
+│   ├── navigation.tsx
+│   ├── job-card.tsx
+│   └── ...
+├── lib/                          # 工具函数
+│   ├── supabase.ts               # Supabase客户端
+│   ├── utils.ts                  # 通用工具
+│   └── validations.ts            # Zod验证schemas
+├── types/                        # TypeScript类型定义
+│   └── database.ts               # 数据库类型
+├── public/                       # 静态资源
+├── .env.local                    # 环境变量（不提交Git）
+├── tailwind.config.ts            # Tailwind配置
+├── tsconfig.json                 # TypeScript配置
+└── package.json                  # 依赖管理
+```
+
+---
+
+## 🚀 开发步骤（分步实施 + 测试）
+
+### 【步骤1】项目初始化
+
+#### 1.1 创建Next.js项目
+在PyCharm终端运行：
+```bash
+# 使用yarn创建项目
+yarn create next-app bridge-platform --typescript --tailwind --app --eslint
+cd bridge-platform
+```
+
+创建时的选项选择：
+- TypeScript: **Yes**
+- ESLint: **Yes**  
+- Tailwind CSS: **Yes**
+- `src/` directory: **No**
+- App Router: **Yes**
+- Import alias: **Yes** (`@/*`)
+
+#### 1.2 打开项目
+在PyCharm中：`File → Open → 选择bridge-platform文件夹`
+
+#### 1.3 启动开发服务器
+```bash
+yarn dev
+```
+
+**✅ 测试点1：**
+- 浏览器打开 http://localhost:3000
+- 应该看到Next.js默认欢迎页面
+- PyCharm终端显示 "Ready in Xms"
+
+---
+
+### 【步骤2】安装shadcn/ui组件库
+
+#### 2.1 初始化shadcn/ui
+```bash
+npx shadcn-ui@latest init
+```
+
+配置选项：
+- Style: **Default**
+- Base color: **Slate**
+- Global CSS: **app/globals.css**
+- CSS variables: **Yes**
+- React Server Components: **Yes**
+- Tailwind config: **tailwind.config.ts**
+- Import alias: **@/components** 和 **@/lib**
+
+#### 2.2 安装基础UI组件
+```bash
+npx shadcn-ui@latest add button input card form select textarea label tabs dialog sheet badge
+```
+
+这个命令会：
+- 在 `components/ui/` 下生成组件文件
+- 你可以自由修改这些文件
+
+**✅ 测试点2：**
+创建测试页面 `app/test-ui/page.tsx`:
+```typescript
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+
+export default function TestUI() {
+  return (
+    <div className="flex min-h-screen items-center justify-center gap-4 p-4">
+      <Card className="p-6">
+        <h2 className="text-2xl font-bold mb-4">UI组件测试</h2>
+        <Button>默认按钮</Button>
+        <Button variant="outline" className="ml-2">轮廓按钮</Button>
+      </Card>
+    </div>
+  )
+}
+```
+访问 http://localhost:3000/test-ui 应该看到漂亮的卡片和按钮。
+
+---
+
+### 【步骤3】配置Supabase（云端数据库）
+
+#### 3.1 创建Supabase项目
+1. 访问 https://supabase.com
+2. 点击 "Start your project" → "Sign in with GitHub"
+3. 点击 "New Project"
+4. 填写信息：
+   - **Organization**: 选择或创建
+   - **Name**: `bridge-platform`
+   - **Database Password**: 设置强密码（保存好！）
+   - **Region**: 选择 `Southeast Asia (Singapore)` 或 `Northeast Asia (Tokyo)`
+   - **Pricing Plan**: Free
+5. 等待2-3分钟创建完成
+
+#### 3.2 获取API密钥
+在Supabase仪表盘：
+- 左侧菜单 → Settings → API
+- 复制以下信息：
+  - `Project URL`
+  - `anon public` key
+
+#### 3.3 配置环境变量
+在项目根目录创建 `.env.local` 文件：
+```env
+NEXT_PUBLIC_SUPABASE_URL=你的Project_URL
+NEXT_PUBLIC_SUPABASE_ANON_KEY=你的anon_key
+```
+
+**⚠️ 重要：** 修改 `.gitignore`，确保包含这一行：
+```
+.env.local
+```
+
+#### 3.4 安装Supabase客户端
+```bash
+yarn add @supabase/supabase-js @supabase/ssr
+```
+
+#### 3.5 创建Supabase客户端文件
+创建 `lib/supabase/client.ts`:
+```typescript
+import { createBrowserClient } from '@supabase/ssr'
+
+export function createClient() {
+  return createBrowserClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  )
+}
+```
+
+创建 `lib/supabase/server.ts`:
+```typescript
+import { createServerClient, type CookieOptions } from '@supabase/ssr'
+import { cookies } from 'next/headers'
+
+export function createClient() {
+  const cookieStore = cookies()
+
+  return createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        get(name: string) {
+          return cookieStore.get(name)?.value
+        },
+      },
+    }
+  )
+}
+```
+
+**✅ 测试点3：**
+创建 `app/test-db/page.tsx`:
+```typescript
+'use client'
+import { useEffect, useState } from 'react'
+import { createClient } from '@/lib/supabase/client'
+
+export default function TestDB() {
+  const [status, setStatus] = useState('测试中...')
+  
+  useEffect(() => {
+    async function testConnection() {
+      try {
+        const supabase = createClient()
+        const { data, error } = await supabase.from('users').select('count')
+        
+        if (error) {
+          // 如果表不存在也算连接成功
+          if (error.code === '42P01') {
+            setStatus('✅ Supabase连接成功！（表尚未创建）')
+          } else {
+            setStatus('❌ 错误: ' + error.message)
+          }
+        } else {
+          setStatus('✅ Supabase连接成功！')
+        }
+      } catch (err) {
+        setStatus('❌ 连接失败: ' + err)
+      }
+    }
+    testConnection()
+  }, [])
+  
+  return (
+    <div className="flex min-h-screen items-center justify-center">
+      <div className="text-2xl font-bold">{status}</div>
+    </div>
+  )
+}
+```
+访问 http://localhost:3000/test-db 应该看到连接成功提示。
+
+---
+
+### 【步骤4】创建数据库表结构
+
+#### 4.1 在Supabase执行SQL
+在Supabase仪表盘：
+- 左侧菜单 → SQL Editor
+- 点击 "New Query"
+- 复制粘贴以下SQL并执行（点击Run）：
+
+```sql
+-- 用户表
+CREATE TABLE users (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email VARCHAR(255) UNIQUE NOT NULL,
+  user_type VARCHAR(20) CHECK (user_type IN ('jobseeker', 'employer')) NOT NULL,
+  full_name VARCHAR(255),
+  phone VARCHAR(50),
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+-- 求职者资料表
+CREATE TABLE jobseeker_profiles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE UNIQUE,
+  nationality VARCHAR(100),
+  location VARCHAR(255),
+  skills JSONB DEFAULT '[]'::jsonb,
+  education JSONB DEFAULT '[]'::jsonb,
+  experience JSONB DEFAULT '[]'::jsonb,
+  resume_url TEXT,
+  profile_photo_url TEXT,
+  languages JSONB DEFAULT '[]'::jsonb,
+  bio TEXT,
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+-- 企业资料表
+CREATE TABLE employer_profiles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE UNIQUE,
+  company_name VARCHAR(255) NOT NULL,
+  company_name_cn VARCHAR(255),
+  industry VARCHAR(100),
+  company_size VARCHAR(50),
+  website VARCHAR(255),
+  description TEXT,
+  logo_url TEXT,
+  location VARCHAR(255),
+  contact_person VARCHAR(255),
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+-- 职位表
+CREATE TABLE jobs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  employer_id UUID REFERENCES employer_profiles(id) ON DELETE CASCADE,
+  title VARCHAR(255) NOT NULL,
+  title_cn VARCHAR(255),
+  description TEXT NOT NULL,
+  requirements TEXT,
+  required_skills JSONB DEFAULT '[]'::jsonb,
+  location VARCHAR(255),
+  employment_type VARCHAR(50),
+  salary_range VARCHAR(100),
+  status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active', 'closed', 'draft')),
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+-- 申请记录表
+CREATE TABLE applications (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  job_id UUID REFERENCES jobs(id) ON DELETE CASCADE,
+  jobseeker_id UUID REFERENCES jobseeker_profiles(id) ON DELETE CASCADE,
+  status VARCHAR(20) DEFAULT 'pending' CHECK (status IN ('pending', 'reviewed', 'accepted', 'rejected')),
+  cover_letter TEXT,
+  applied_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW(),
+  UNIQUE(job_id, jobseeker_id)
+);
+
+-- 创建索引以提高查询性能
+CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_jobs_status ON jobs(status);
+CREATE INDEX idx_jobs_employer ON jobs(employer_id);
+CREATE INDEX idx_applications_job ON applications(job_id);
+CREATE INDEX idx_applications_jobseeker ON applications(jobseeker_id);
+```
+
+#### 4.2 配置存储桶（Storage Buckets）
+在Supabase仪表盘：
+- 左侧菜单 → Storage
+- 点击 "Create a new bucket"
+- 创建3个桶：
+  1. **avatars** - Public
+  2. **resumes** - Public  
+  3. **logos** - Public
+
+**✅ 测试点4：**
+在SQL Editor运行：
+```sql
+SELECT table_name FROM information_schema.tables 
+WHERE table_schema = 'public';
+```
+应该看到刚创建的5个表。
+
+---
+
+### 【步骤5】安装其他必要依赖
+
+```bash
+# 表单处理
+yarn add react-hook-form @hookform/resolvers zod
+
+# 图标库
+yarn add lucide-react
+
+# 日期处理
+yarn add date-fns
+
+# 工具函数
+yarn add clsx tailwind-merge
+
+# 国际化（多语言）
+yarn add next-intl
+```
+
+**✅ 测试点5：**
+运行 `yarn dev`，确保没有依赖错误。
+
+---
+
+### 【步骤6】创建通用工具函数
+
+#### 6.1 样式合并工具
+创建 `lib/utils.ts`:
+```typescript
+import { type ClassValue, clsx } from 'clsx'
+import { twMerge } from 'tailwind-merge'
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs))
+}
+```
+
+#### 6.2 表单验证Schemas
+创建 `lib/validations.ts`:
+```typescript
+import { z } from 'zod'
+
+// 登录表单验证
+export const loginSchema = z.object({
+  email: z.string().email('请输入有效的邮箱地址'),
+  password: z.string().min(6, '密码至少6个字符'),
+})
+
+// 注册表单验证
+export const registerSchema = z.object({
+  email: z.string().email('请输入有效的邮箱地址'),
+  password: z.string().min(6, '密码至少6个字符'),
+  confirmPassword: z.string(),
+  fullName: z.string().min(2, '姓名至少2个字符'),
+  userType: z.enum(['jobseeker', 'employer'], {
+    required_error: '请选择用户类型',
+  }),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: '两次密码不一致',
+  path: ['confirmPassword'],
+})
+
+// 职位发布验证
+export const jobSchema = z.object({
+  title: z.string().min(5, '职位标题至少5个字符'),
+  description: z.string().min(50, '职位描述至少50个字符'),
+  location: z.string().min(2, '请输入工作地点'),
+  employmentType: z.enum(['Full-time', 'Part-time', 'Contract', 'Internship']),
+  salaryRange: z.string().optional(),
+  requiredSkills: z.array(z.string()).min(1, '至少选择1个技能要求'),
+})
+```
+
+#### 6.3 TypeScript类型定义
+创建 `types/database.ts`:
+```typescript
+export interface User {
+  id: string
+  email: string
+  user_type: 'jobseeker' | 'employer'
+  full_name: string | null
+  phone: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface JobseekerProfile {
+  id: string
+  user_id: string
+  nationality: string | null
+  location: string | null
+  skills: string[]
+  education: Education[]
+  experience: Experience[]
+  resume_url: string | null
+  profile_photo_url: string | null
+  languages: Language[]
+  bio: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface Education {
+  degree: string
+  school: string
+  field: string
+  startYear: string
+  endYear: string
+}
+
+export interface Experience {
+  title: string
+  company: string
+  location: string
+  startDate: string
+  endDate: string
+  description: string
+}
+
+export interface Language {
+  language: string
+  level: 'Basic' | 'Intermediate' | 'Advanced' | 'Native'
+}
+
+export interface EmployerProfile {
+  id: string
+  user_id: string
+  company_name: string
+  company_name_cn: string | null
+  industry: string | null
+  company_size: string | null
+  website: string | null
+  description: string | null
+  logo_url: string | null
+  location: string | null
+  contact_person: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface Job {
+  id: string
+  employer_id: string
+  title: string
+  title_cn: string | null
+  description: string
+  requirements: string | null
+  required_skills: string[]
+  location: string | null
+  employment_type: string | null
+  salary_range: string | null
+  status: 'active' | 'closed' | 'draft'
+  created_at: string
+  updated_at: string
+}
+
+export interface Application {
+  id: string
+  job_id: string
+  jobseeker_id: string
+  status: 'pending' | 'reviewed' | 'accepted' | 'rejected'
+  cover_letter: string | null
+  applied_at: string
+  updated_at: string
+}
+```
+
+**✅ 测试点6：**
+重启开发服务器，确保TypeScript没有报错。
+
+---
+
+### 【步骤7】创建用户认证系统
+
+#### 7.1 配置Supabase Auth
+在Supabase仪表盘：
+- Authentication → Providers
+- 确保 Email 已启用
+- Site URL: `http://localhost:3000`
+- Redirect URLs: 添加 `http://localhost:3000/auth/callback`
+
+#### 7.2 创建认证回调处理
+创建 `app/auth/callback/route.ts`:
+```typescript
+import { createClient } from '@/lib/supabase/server'
+import { NextResponse } from 'next/server'
+
+export async function GET(request: Request) {
+  const requestUrl = new URL(request.url)
+  const code = requestUrl.searchParams.get('code')
+
+  if (code) {
+    const supabase = createClient()
+    await supabase.auth.exchangeCodeForSession(code)
+  }
+
+  return NextResponse.redirect(requestUrl.origin)
+}
+```
+
+#### 7.3 创建注册页面
+创建 `app/(auth)/register/page.tsx`:
+```typescript
+'use client'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { registerSchema } from '@/lib/validations'
+import { createClient } from '@/lib/supabase/client'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { z } from 'zod'
+
+type RegisterForm = z.infer<typeof registerSchema>
+
+export default function RegisterPage() {
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const router = useRouter()
+  const supabase = createClient()
+
+  const { register, handleSubmit, formState: { errors }, setValue, watch } = useForm<RegisterForm>({
+    resolver: zodResolver(registerSchema),
+  })
+
+  const userType = watch('userType')
+
+  const onSubmit = async (data: RegisterForm) => {
+    setIsLoading(true)
+    setError(null)
+
+    try {
+      // 1. 创建Supabase认证用户
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email: data.email,
+        password: data.password,
+      })
+
+      if (authError) throw authError
+
+      // 2. 创建用户记录
+      if (authData.user) {
+        const { error: userError } = await supabase
+          .from('users')
+          .insert({
+            id: authData.user.id,
+            email: data.email,
+            full_name: data.fullName,
+            user_type: data.userType,
+          })
+
+        if (userError) throw userError
+
+        // 3. 创建对应的profile
+        if (data.userType === 'jobseeker') {
+          await supabase.from('jobseeker_profiles').insert({
+            user_id: authData.user.id,
+          })
+        } else {
+          await supabase.from('employer_profiles').insert({
+            user_id: authData.user.id,
+            company_name: data.fullName, // 临时使用
+          })
+        }
+
+        // 4. 跳转到对应的dashboard
+        router.push(data.userType === 'jobseeker' ? '/jobseeker/dashboard' : '/employer/dashboard')
+      }
+    } catch (err: any) {
+      setError(err.message || '注册失败，请重试')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle className="text-2xl font-bold text-center">创建BRIDGE账户</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            {/* 用户类型选择 */}
+            <div className="space-y-2">
+              <Label>我是</Label>
+              <Select onValueChange={(value) => setValue('userType', value as 'jobseeker' | 'employer')}>
+                <SelectTrigger>
+                  <SelectValue placeholder="选择用户类型" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="jobseeker">求职者 (Jobseeker)</SelectItem>
+                  <SelectItem value="employer">企业 (Employer)</SelectItem>
+                </SelectContent>
+              </Select>
+              {errors.userType && (
+                <p className="text-sm text-red-500">{errors.userType.message}</p>
+              )}
+            </div>
+
+            {/* 姓名 */}
+            <div className="space-y-2">
+              <Label htmlFor="fullName">姓名 / Nome Completo</Label>
+              <Input
+                id="fullName"
+                {...register('fullName')}
+                placeholder={userType === 'employer' ? '公司名称' : '您的姓名'}
+              />
+              {errors.fullName && (
+                <p className="text-sm text-red-500">{errors.fullName.message}</p>
+              )}
+            </div>
+
+            {/* 邮箱 */}
+            <div className="space-y-2">
+              <Label htmlFor="email">邮箱 / E-mail</Label>
+              <Input
+                id="email"
+                type="email"
+                {...register('email')}
+                placeholder="your@email.com"
+              />
+              {errors.email && (
+                <p className="text-sm text-red-500">{errors.email.message}</p>
+              )}
+            </div>
+
+            {/* 密码 */}
+            <div className="space-y-2">
+              <Label htmlFor="password">密码 / Senha</Label>
+              <Input
+                id="password"
+                type="password"
+                {...register('password')}
+                placeholder="至少6个字符"
+              />
+              {errors.password && (
+                <p className="text-sm text-red-500">{errors.password.message}</p>
+              )}
+            </div>
+
+            {/* 确认密码 */}
+            <div className="space-y-2">
+              <Label htmlFor="confirmPassword">确认密码 / Confirmar Senha</Label>
+              <Input
+                id="confirmPassword"
+                type="password"
+                {...register('confirmPassword')}
+                placeholder="再次输入密码"
+              />
+              {errors.confirmPassword && (
+                <p className="text-sm text-red-500">{errors.confirmPassword.message}</p>
+              )}
+            </div>
+
+            {/* 错误提示 */}
+            {error && (
+              <div className="p-3 text-sm text-red-500 bg-red-50 rounded-md">
+                {error}
+              </div>
+            )}
+
+            {/* 提交按钮 */}
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading ? '注册中...' : '注册 / Registrar'}
+            </Button>
+
+            {/* 登录链接 */}
+            <p className="text-center text-sm text-gray-600">
+              已有账户？{' '}
+              <Link href="/login" className="text-blue-600 hover:underline">
+                立即登录
+              </Link>
+            </p>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+```
+
+#### 7.4 创建登录页面
+创建 `app/(auth)/login/page.tsx`:
+```typescript
+'use client'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { loginSchema } from '@/lib/validations'
+import { createClient } from '@/lib/supabase/client'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Label } from '@/components/ui/label'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { z } from 'zod'
+
+type LoginForm = z.infer<typeof loginSchema>
+
+export default function LoginPage() {
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const router = useRouter()
+  const supabase = createClient()
+
+  const { register, handleSubmit, formState: { errors } } = useForm<LoginForm>({
+    resolver: zodResolver(loginSchema),
+  })
+
+  const onSubmit = async (data: LoginForm) => {
+    setIsLoading(true)
+    setError(null)
+
+    try {
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+        email: data.email,
+        password: data.password,
+      })
+
+      if (authError) throw authError
+
+      // 获取用户类型
+      const { data: userData } = await supabase
+        .from('users')
+        .select('user_type')
+        .eq('id', authData.user.id)
+        .single()
+
+      // 根据用户类型跳转
+      if (userData?.user_type === 'jobseeker') {
+        router.push('/jobseeker/dashboard')
+      } else {
+        router.push('/employer/dashboard')
+      }
+    } catch (err: any) {
+      setError('邮箱或密码错误')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle className="text-2xl font-bold text-center">登录BRIDGE</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="email">邮箱 / E-mail</Label>
+              <Input
+                id="email"
+                type="email"
+                {...register('email')}
+                placeholder="your@email.com"
+              />
+              {errors.email && (
+                <p className="text-sm text-red-500">{errors.email.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="password">密码 / Senha</Label>
+              <Input
+                id="password"
+                type="password"
+                {...register('password')}
+                placeholder="输入密码"
+              />
+              {errors.password && (
+                <p className="text-sm text-red-500">{errors.password.message}</p>
+              )}
+            </div>
+
+            {error && (
+              <div className="p-3 text-sm text-red-500 bg-red-50 rounded-md">
+                {error}
+              </div>
+            )}
+
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading ? '登录中...' : '登录 / Entrar'}
+            </Button>
+
+            <p className="text-center text-sm text-gray-600">
+              没有账户？{' '}
+              <Link href="/register" className="text-blue-600 hover:underline">
+                立即注册
+              </Link>
+            </p>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+```
+
+#### 7.5 创建认证布局
+创建 `app/(auth)/layout.tsx`:
+```typescript
+export default function AuthLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return <>{children}</>
+}
+```
+
+**✅ 测试点7：**
+1. 访问 http://localhost:3000/register
+2. 填写表单注册一个求职者账户
+3. 检查Supabase中 `users` 和 `jobseeker_profiles` 表是否有新记录
+4. 尝试登录刚注册的账户
+
+---
+
+### 【步骤8】创建Dashboard页面
+
+#### 8.1 求职者Dashboard
+创建 `app/jobseeker/dashboard/page.tsx`:
+```typescript
+import { createClient } from '@/lib/supabase/server'
+import { redirect } from 'next/navigation'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import Link from 'next/link'
+
+export default async function JobseekerDashboard() {
+  const supabase = createClient()
+  
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) redirect('/login')
+
+  const { data: userData } = await supabase
+    .from('users')
+    .select('full_name, user_type')
+    .eq('id', user.id)
+    .single()
+
+  if (userData?.user_type !== 'jobseeker') redirect('/employer/dashboard')
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-8">
+      <div className="max-w-6xl mx-auto space-y-6">
+        <div className="flex justify-between items-center">
+          <h1 className="text-3xl font-bold">欢迎, {userData?.full_name}!</h1>
+          <form action="/auth/signout" method="post">
+            <Button variant="outline">退出登录</Button>
+          </form>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>我的简历</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-gray-600 mb-4">完善您的简历以获得更多机会</p>
+              <Link href="/jobseeker/profile">
+                <Button className="w-full">编辑简历</Button>
+              </Link>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>浏览职位</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-gray-600 mb-4">发现适合您的工作机会</p>
+              <Link href="/jobs">
+                <Button className="w-full">查看职位</Button>
+              </Link>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>我的申请</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-gray-600 mb-4">查看您的求职申请状态</p>
+              <Link href="/jobseeker/applications">
+                <Button className="w-full">查看申请</Button>
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  )
+}
+```
+
+#### 8.2 企业Dashboard
+创建 `app/employer/dashboard/page.tsx`:
+```typescript
+import { createClient } from '@/lib/supabase/server'
+import { redirect } from 'next/navigation'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import Link from 'next/link'
+
+export default async function EmployerDashboard() {
+  const supabase = createClient()
+  
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) redirect('/login')
+
+  const { data: userData } = await supabase
+    .from('users')
+    .select('full_name, user_type')
+    .eq('id', user.id)
+    .single()
+
+  if (userData?.user_type !== 'employer') redirect('/jobseeker/dashboard')
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-8">
+      <div className="max-w-6xl mx-auto space-y-6">
+        <div className="flex justify-between items-center">
+          <h1 className="text-3xl font-bold">企业管理中心</h1>
+          <Button variant="outline">退出登录</Button>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>发布职位</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-gray-600 mb-4">发布新的招聘职位</p>
+              <Link href="/employer/jobs/new">
+                <Button className="w-full">创建职位</Button>
+              </Link>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>管理职位</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-gray-600 mb-4">查看和编辑已发布职位</p>
+              <Link href="/employer/jobs">
+                <Button className="w-full">管理职位</Button>
+              </Link>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>候选人管理</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-gray-600 mb-4">查看求职申请</p>
+              <Link href="/employer/applications">
+                <Button className="w-full">查看申请</Button>
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  )
+}
+```
+
+#### 8.3 创建退出登录API
+创建 `app/auth/signout/route.ts`:
+```typescript
+import { createClient } from '@/lib/supabase/server'
+import { redirect } from 'next/navigation'
+
+export async function POST() {
+  const supabase = createClient()
+  await supabase.auth.signOut()
+  redirect('/login')
+}
+```
+
+**✅ 测试点8：**
+1. 登录后应该自动跳转到对应的dashboard
+2. Dashboard显示正确的用户信息
+3. 退出登录功能正常
+
+---
+
+## 🎯 后续步骤预告
+
+完成上述8个步骤后，你已经有了：
+- ✅ 完整的项目框架
+- ✅ 用户注册/登录系统
+- ✅ 数据库表结构
+- ✅ 基础UI组件
+- ✅ Dashboard页面
+
+**下一阶段功能：**
+- 步骤9：求职者简历编辑页面
+- 步骤10：职位浏览和搜索
+- 步骤11：申请职位功能
+- 步骤12：企业发布职位
+- 步骤13：候选人管理
+- 步骤14：部署到Vercel
+- 步骤15：添加多语言支持
+
+---
+
+## 💡 如何与Augment协作
+
+### 请求代码时的最佳实践
+
+**格式模板：**
+```
+我需要实现[功能名称]
+
+技术要求：
+- 文件路径：[具体路径]
+- 使用组件：[shadcn组件列表]
+- 数据操作：[Supabase查询]
+- 表单验证：[Zod schema]
+- TypeScript类型：[引用types/database.ts]
+
+功能需求：
+1. [需求1]
+2. [需求2]
+3. [需求3]
+
+请给出完整代码，包括所有import和类型定义。
+```
+
+**示例1：请求生成职位列表页面**
+```
+我需要实现职位浏览页面
+
+技术要求：
+- 文件路径：app/jobs/page.tsx
+- 使用shadcn组件：Card, Button, Input, Badge
+- 数据操作：从Supabase的jobs表查询所有active状态的职位
+- 包含关联查询：employer_profiles表获取公司信息
+- TypeScript类型：使用types/database.ts中的Job类型
+
+功能需求：
+1. 显示职位列表（卡片布局）
+2. 每个职位卡片显示：职位名称、公司名、地点、薪资、技能标签
+3. 点击卡片跳转到职位详情页 /jobs/[id]
+4. 添加搜索框（按职位名称搜索）
+5. 分页显示（每页12条）
+6. 使用Server Component获取数据
+
+请给出完整代码。
+```
+
+**示例2：调试错误时**
+```
+我的代码报错了：
+[粘贴完整错误信息]
+
+相关代码：
+[粘贴出错的代码]
+
+请帮我：
+1. 解释错误原因
+2. 提供修复方案
+3. 给出修正后的完整代码
+```
+
+---
+
+## 🐛 常见问题与解决方案
+
+### 问题1：Supabase连接错误
+**错误信息：** `Invalid API key`
+**解决方案：**
+1. 检查 `.env.local` 文件是否在项目根目录
+2. 确认环境变量名称正确（NEXT_PUBLIC_前缀）
+3. 重启开发服务器：Ctrl+C → yarn dev
+
+### 问题2：shadcn组件找不到
+**错误信息：** `Cannot find module '@/components/ui/button'`
+**解决方案：**
+```bash
+# 重新安装该组件
+npx shadcn-ui@latest add button
+```
+
+### 问题3：TypeScript类型错误
+**错误信息：** `Property 'xxx' does not exist`
+**解决方案：**
+1. 确保 `types/database.ts` 已创建
+2. 重启TypeScript服务器：PyCharm中按 Ctrl+Shift+P → Restart TS Server
+
+### 问题4：Yarn命令失败
+**解决方案：**
+```bash
+# 清除缓存
+yarn cache clean
+
+# 删除node_modules重新安装
+rm -rf node_modules
+yarn install
+```
+
+### 问题5：页面404错误
+**原因：** Next.js App Router的路由规则
+**检查清单：**
+- [ ] 文件名是否为 `page.tsx`
+- [ ] 文件是否在 `app/` 目录下
+- [ ] 路径是否正确（如 `app/jobs/page.tsx` → `/jobs`）
+
+---
+
+## 📚 学习资源
+
+- **Next.js文档：** https://nextjs.org/docs
+- **Supabase文档：** https://supabase.com/docs
+- **shadcn/ui：** https://ui.shadcn.com
+- **React Hook Form：** https://react-hook-form.com
+- **Tailwind CSS：** https://tailwindcss.com
+
+---
+
+## ✅ 开发检查清单
+
+- [ ] 步骤1：项目初始化
+- [ ] 步骤2：shadcn/ui安装
+- [ ] 步骤3：Supabase配置
+- [ ] 步骤4：数据库表创建
+- [ ] 步骤5：依赖安装
+- [ ] 步骤6：工具函数
+- [ ] 步骤7：认证系统
+- [ ] 步骤8：Dashboard页面
+- [ ] 步骤9：简历编辑
+- [ ] 步骤10：职位浏览
+- [ ] 步骤11：申请职位
+- [ ] 步骤12：发布职位
+- [ ] 步骤13：候选人管理
+- [ ] 步骤14：Vercel部署
+- [ ] 步骤15：多语言
+
+---
+
+## 🚀 开始开发！
+
+现在请打开PyCharm终端，按照步骤1开始执行。
+每完成一个步骤，运行对应的测试点验证功能正常。
+遇到问题随时询问Augment或寻求帮助。
+
+**记住：**
+- ✅ 使用 `yarn` 而不是 `npm`
+- ✅ 每步完成后测试
+- ✅ 保持增量开发，不要一次做太多
+- ✅ 遇到错误不要慌，复制错误信息问Augment
+
+祝开发顺利！🎉
