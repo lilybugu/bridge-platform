@@ -1235,9 +1235,9 @@ yarn install
 
 ## ✅ 开发检查清单
 
-- [ ] 步骤1：项目初始化
-- [ ] 步骤2：shadcn/ui安装
-- [ ] 步骤3：Supabase配置
+- [x] 步骤1：项目初始化 ✅ 已完成
+- [x] 步骤2：shadcn/ui安装 ✅ 已完成（使用Yarn手动配置，兼容Tailwind v4）
+- [ ] 步骤3：Supabase配置 ⏭️ 下一步
 - [ ] 步骤4：数据库表创建
 - [ ] 步骤5：依赖安装
 - [ ] 步骤6：工具函数
@@ -1250,6 +1250,28 @@ yarn install
 - [ ] 步骤13：候选人管理
 - [ ] 步骤14：Vercel部署
 - [ ] 步骤15：多语言
+
+---
+
+## 📝 开发日志
+
+### 2025-01-XX - 步骤2完成
+**完成内容：**
+- ✅ 手动配置shadcn/ui（因npm不可用，使用Yarn替代方案）
+- ✅ 安装核心依赖：class-variance-authority, clsx, tailwind-merge, lucide-react, @radix-ui/react-slot
+- ✅ 创建配置文件：components.json, tailwind.config.ts
+- ✅ 更新globals.css以兼容Tailwind CSS v4
+- ✅ 创建基础UI组件：Button, Card, Input
+- ✅ 创建工具函数：lib/utils.ts
+- ✅ 测试页面验证通过：http://localhost:3000/test-ui
+
+**技术要点：**
+- 使用Tailwind v4的@theme语法替代@layer base
+- 组件样式使用具体颜色类（如slate-900）而非CSS变量引用
+- 所有组件正常显示，样式符合预期
+
+**下一步：**
+配置Supabase云端数据库
 
 ---
 
