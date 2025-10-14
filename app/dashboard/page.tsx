@@ -3,6 +3,7 @@ import { getCurrentUser } from '@/lib/actions/auth'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { LogoutButton } from '@/components/logout-button'
+import Link from 'next/link'
 
 export default async function DashboardPage() {
   const user = await getCurrentUser()
@@ -66,9 +67,11 @@ export default async function DashboardPage() {
                   <p className="mb-4 text-sm text-gray-600">
                     完善您的简历信息，提高被录用机会
                   </p>
-                  <Button className="w-full bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-600 hover:to-cyan-700 shadow-md shadow-teal-500/30">
-                    编辑简历
-                  </Button>
+                  <Link href="/profile">
+                    <Button className="w-full bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-600 hover:to-cyan-700 shadow-md shadow-teal-500/30">
+                      编辑简历
+                    </Button>
+                  </Link>
                 </div>
               </Card>
 
