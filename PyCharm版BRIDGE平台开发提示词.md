@@ -1253,10 +1253,10 @@ yarn install
   - [x] 职位详情页面（/jobs/[id]）
   - [x] 搜索和筛选功能
   - [x] 分页功能
-- [ ] 步骤11：职位申请
-  - [ ] 申请职位页面（/jobs/[id]/apply）
-  - [ ] 我的申请列表（/jobseeker/applications）
-  - [ ] 申请状态跟踪
+- [x] 步骤11：职位申请 ✅ 已完成
+  - [x] 申请职位页面（/jobs/[id]/apply）
+  - [x] 我的申请列表（/jobseeker/applications）
+  - [x] 申请状态跟踪
 - [ ] 步骤12：企业发布职位
   - [ ] 企业资料编辑（/employer/profile）
   - [ ] 发布职位页面（/employer/jobs/new）
@@ -1491,7 +1491,70 @@ yarn install
 - 所有链接都使用 Next.js Link 组件，实现客户端路由
 
 **下一步：**
-开发步骤11：职位申请功能
+开发步骤12：企业发布职位功能
+
+### 2025-01-15 - 职位申请功能完成
+**完成内容：**
+- ✅ 创建申请职位页面（/jobs/[id]/apply）
+- ✅ 创建我的申请列表页面（/jobseeker/applications）
+- ✅ 实现申请提交功能
+- ✅ 实现申请撤回功能
+- ✅ 申请状态跟踪和显示
+
+**新增文件：**
+1. `lib/actions/applications.ts` - 申请相关 Server Actions
+2. `app/jobs/[id]/apply/page.tsx` - 申请页面
+3. `app/jobseeker/applications/page.tsx` - 我的申请列表页面
+4. `components/apply-form.tsx` - 申请表单组件
+5. `components/application-card.tsx` - 申请卡片组件
+
+**修改文件：**
+- `types/database.ts` - 修复 Application 类型定义，添加 ApplicationWithJob 类型
+
+**功能特点：**
+- **申请页面**：
+  - 显示职位信息预览
+  - 显示求职者信息预览
+  - 求职信输入（选填，最多1000字）
+  - 字数统计和提示
+  - 表单验证和错误提示
+
+- **申请列表页面**：
+  - 统计卡片（全部/待处理/已查看/已录用）
+  - 申请卡片展示
+  - 状态标签（待处理/已查看/已录用/未通过）
+  - 查看求职信（可展开/收起）
+  - 撤回申请功能（仅待处理状态）
+  - 空状态提示
+  - 成功提示（申请提交后）
+
+- **Server Actions**：
+  - `applyForJob()` - 提交申请
+  - `getMyApplications()` - 获取我的申请列表
+  - `withdrawApplication()` - 撤回申请
+
+**申请状态说明：**
+- `pending` - 待处理（黄色）
+- `reviewed` - 已查看（蓝色）
+- `accepted` - 已录用（绿色）
+- `rejected` - 未通过（灰色）
+
+**用户体验优化：**
+- 防止重复申请（已申请则跳转回职位详情）
+- 未登录用户自动跳转到登录页
+- 未完善简历的用户跳转到简历编辑页
+- 申请成功后显示成功提示
+- 撤回申请需要确认
+- 只能撤回待处理的申请
+
+**UI 设计：**
+- 保持青绿色主题
+- 状态标签使用不同颜色区分
+- 申请卡片悬停效果
+- 响应式设计
+
+**下一步：**
+开发步骤12：企业发布职位功能
 
 ### 2025-01-14 - 步骤5-8完成（Dashboard青绿色配色）
 **完成内容：**
@@ -1568,6 +1631,6 @@ yarn install
 - ✅ 使用 `yarn` 而不是 `npm`
 - ✅ 每步完成后测试
 - ✅ 保持增量开发，不要一次做太多
-- ✅ 遇到错误不要慌，复制错误信息问Augment
 
-祝开发顺利！🎉
+
+

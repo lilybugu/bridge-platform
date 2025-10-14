@@ -89,8 +89,13 @@ export interface Application {
   jobseeker_id: string
   status: 'pending' | 'reviewed' | 'accepted' | 'rejected'
   cover_letter: string | null
-  created_at: string
+  applied_at: string
   updated_at: string
+}
+
+// 带职位信息的申请（用于申请列表展示）
+export interface ApplicationWithJob extends Application {
+  job: JobWithEmployer
 }
 
 // 带企业信息的职位（用于列表展示）
