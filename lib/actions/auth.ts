@@ -7,7 +7,7 @@ import type { LoginFormData, RegisterFormData } from '@/lib/validations/auth'
 
 // 登录
 export async function login(formData: LoginFormData) {
-  const supabase = createClient()
+  const supabase = await createClient()
 
   const { error } = await supabase.auth.signInWithPassword({
     email: formData.email,
@@ -24,7 +24,7 @@ export async function login(formData: LoginFormData) {
 
 // 注册
 export async function register(formData: RegisterFormData) {
-  const supabase = createClient()
+  const supabase = await createClient()
 
   // 1. 创建认证用户
   const { data: authData, error: authError } = await supabase.auth.signUp({
@@ -77,7 +77,7 @@ export async function register(formData: RegisterFormData) {
 
 // 登出
 export async function logout() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { error } = await supabase.auth.signOut()
 
   if (error) {
@@ -90,7 +90,7 @@ export async function logout() {
 
 // 获取当前用户
 export async function getCurrentUser() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   
   if (!user) return null

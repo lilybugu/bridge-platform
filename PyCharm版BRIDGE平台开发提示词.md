@@ -1257,11 +1257,11 @@ yarn install
   - [x] 申请职位页面（/jobs/[id]/apply）
   - [x] 我的申请列表（/jobseeker/applications）
   - [x] 申请状态跟踪
-- [ ] 步骤12：企业发布职位
-  - [ ] 企业资料编辑（/employer/profile）
-  - [ ] 发布职位页面（/employer/jobs/new）
-  - [ ] 编辑职位页面（/employer/jobs/[id]/edit）
-  - [ ] 职位管理列表（/employer/jobs）
+- [x] 步骤12：企业发布职位 ✅ 已完成
+  - [x] 企业资料编辑（/employer/profile）
+  - [x] 发布职位页面（/employer/jobs/new）
+  - [x] 编辑职位页面（/employer/jobs/[id]/edit）
+  - [x] 职位管理列表（/employer/jobs）
 - [ ] 步骤13：候选人管理
   - [ ] 申请列表（/employer/applications）
   - [ ] 候选人详情查看
@@ -1556,6 +1556,31 @@ yarn install
 **下一步：**
 开发步骤12：企业发布职位功能
 
+### 2025-01-15 - 修复申请页面显示问题
+**完成内容：**
+- ✅ 修复申请页面姓名和邮箱显示为空的问题
+- ✅ 修复 Next.js 15 cookies 警告
+
+**问题原因：**
+- `jobseeker_profiles` 表中没有 `full_name` 和 `email` 字段
+- 这些字段存储在 `users` 表中
+- Next.js 15 要求 `cookies()` 必须被 await
+
+**修改文件：**
+1. `lib/supabase/server.ts` - 将 `createClient()` 改为 async 函数，使用 `await cookies()`
+2. `app/jobs/[id]/apply/page.tsx` - 从 `users` 表获取用户信息并合并到 profile 数据
+
+**技术要点：**
+- 分别从 `users` 表和 `jobseeker_profiles` 表获取数据
+- 合并两个表的数据到 `fullProfile` 对象
+- 符合 Next.js 15 的 async cookies 要求
+
+**新增文档：**
+- `docs/修复-申请页面显示问题.md` - 详细的问题分析和修复说明
+
+**下一步：**
+开发步骤12：企业发布职位功能
+
 ### 2025-01-14 - 步骤5-8完成（Dashboard青绿色配色）
 **完成内容：**
 - ✅ 安装所有必要依赖（react-hook-form, zod, lucide-react等）
@@ -1618,6 +1643,48 @@ yarn install
 
 **下一步：**
 配置Supabase云端数据库
+
+---
+
+## 📝 开发日志
+
+### 2025-01-XX - 步骤12：企业发布职位功能完成
+
+**新增文件：**
+1. `lib/actions/profile.ts` - 添加企业资料 Server Actions
+   - `updateEmployerProfile()` - 更新企业资料
+   - `getEmployerProfile()` - 获取企业资料
+2. `lib/actions/jobs.ts` - 添加职位管理 Server Actions
+   - `getEmployerJobs()` - 获取企业发布的所有职位
+   - `createJob()` - 创建新职位
+   - `updateJob()` - 更新职位
+   - `deleteJob()` - 删除职位
+3. `app/employer/profile/page.tsx` - 企业资料编辑页面
+4. `components/employer-profile-form.tsx` - 企业资料表单组件
+5. `app/employer/jobs/page.tsx` - 职位管理列表页面
+6. `components/job-management-card.tsx` - 职位管理卡片组件
+7. `app/employer/jobs/new/page.tsx` - 发布新职位页面
+8. `app/employer/jobs/[id]/edit/page.tsx` - 编辑职位页面
+9. `components/job-form.tsx` - 职位表单组件（创建/编辑通用）
+
+**功能特性：**
+- ✅ 企业资料编辑（公司名称、行业、规模、地址、简介等）
+- ✅ 职位发布（标题、描述、要求、技能、地点、薪资等）
+- ✅ 职位编辑（更新已发布的职位）
+- ✅ 职位管理列表（查看、编辑、删除）
+- ✅ 职位状态管理（草稿/招聘中/已关闭）
+- ✅ 技能标签动态添加/删除
+- ✅ 统计卡片（全部/招聘中/草稿/已关闭）
+- ✅ 权限验证（仅企业用户可访问）
+- ✅ 所有权验证（仅可编辑自己的职位）
+- ✅ 资料完善检查（发布职位前需完善企业资料）
+
+**UI设计：**
+- 青绿色主题（teal-cyan gradient）
+- 响应式设计
+- 表单验证和错误提示
+- 成功提示和页面跳转
+- 空状态提示
 
 ---
 

@@ -1,7 +1,9 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-import { JobWithEmployer } from '@/types/database'
+import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
+import { JobWithEmployer, Job } from '@/types/database'
 
 export interface JobFilters {
   search?: string
@@ -256,3 +258,244 @@ export async function getAllLocations(): Promise<string[]> {
   }
 }
 
+/**
+ * 获取企业发布的所有职位
+ */
+export async function getEmployerJobs(): Promise<Job[]> {
+  const supabase = await createClient()
+
+  // 1. 检查用户是否登录
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    redirect('/login')
+  }
+
+  // 2. 获取企业资料
+  const { data: profile } = await supabase
+    .from('employer_profiles')
+    .select('id')
+    .eq('user_id', user.id)
+    .single()
+
+  if (!profile) {
+    return []
+  }
+
+  // 3. 获取所有职位
+  const { data: jobs, error } = await supabase
+    .from('jobs')
+    .select('*')
+    .eq('employer_id', profile.id)
+    .order('created_at', { ascending: false })
+
+  if (error) {
+    console.error('获取职位列表失败:', error)
+    return []
+  }
+
+  return jobs as Job[]
+}
+
+/**
+ * 创建新职位
+ */
+export async function createJob(jobData: {
+  title: string
+  titleCn?: string
+  description: string
+  requirements?: string
+  requiredSkills: string[]
+  location?: string
+  employmentType?: string
+  salaryRange?: string
+  status: 'active' | 'closed' | 'draft'
+}) {
+  const supabase = await createClient()
+
+  // 1. 检查用户是否登录
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    return { error: '请先登录' }
+  }
+
+  // 2. 获取企业资料
+  const { data: profile, error: profileError } = await supabase
+    .from('employer_profiles')
+    .select('id')
+    .eq('user_id', user.id)
+    .single()
+
+  if (profileError || !profile) {
+    return { error: '未找到企业资料，请先完善企业信息' }
+  }
+
+  // 3. 创建职位
+  const { data: job, error: jobError } = await supabase
+    .from('jobs')
+    .insert({
+      employer_id: profile.id,
+      title: jobData.title,
+      title_cn: jobData.titleCn || null,
+      description: jobData.description,
+      requirements: jobData.requirements || null,
+      required_skills: jobData.requiredSkills,
+      location: jobData.location || null,
+      employment_type: jobData.employmentType || null,
+      salary_range: jobData.salaryRange || null,
+      status: jobData.status,
+    })
+    .select()
+    .single()
+
+  if (jobError) {
+    console.error('创建职位失败:', jobError)
+    return { error: '创建职位失败，请稍后重试' }
+  }
+
+  // 4. 重新验证相关页面
+  revalidatePath('/employer/jobs')
+  revalidatePath('/jobs')
+
+  return { success: true, job }
+}
+
+/**
+ * 更新职位
+ */
+export async function updateJob(
+  jobId: string,
+  jobData: {
+    title: string
+    titleCn?: string
+    description: string
+    requirements?: string
+    requiredSkills: string[]
+    location?: string
+    employmentType?: string
+    salaryRange?: string
+    status: 'active' | 'closed' | 'draft'
+  }
+) {
+  const supabase = await createClient()
+
+  // 1. 检查用户是否登录
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    return { error: '请先登录' }
+  }
+
+  // 2. 获取企业资料
+  const { data: profile } = await supabase
+    .from('employer_profiles')
+    .select('id')
+    .eq('user_id', user.id)
+    .single()
+
+  if (!profile) {
+    return { error: '未找到企业资料' }
+  }
+
+  // 3. 验证职位所有权
+  const { data: existingJob } = await supabase
+    .from('jobs')
+    .select('id')
+    .eq('id', jobId)
+    .eq('employer_id', profile.id)
+    .single()
+
+  if (!existingJob) {
+    return { error: '职位不存在或无权限编辑' }
+  }
+
+  // 4. 更新职位
+  const { error: updateError } = await supabase
+    .from('jobs')
+    .update({
+      title: jobData.title,
+      title_cn: jobData.titleCn || null,
+      description: jobData.description,
+      requirements: jobData.requirements || null,
+      required_skills: jobData.requiredSkills,
+      location: jobData.location || null,
+      employment_type: jobData.employmentType || null,
+      salary_range: jobData.salaryRange || null,
+      status: jobData.status,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', jobId)
+
+  if (updateError) {
+    console.error('更新职位失败:', updateError)
+    return { error: '更新职位失败，请稍后重试' }
+  }
+
+  // 5. 重新验证相关页面
+  revalidatePath('/employer/jobs')
+  revalidatePath(`/employer/jobs/${jobId}/edit`)
+  revalidatePath(`/jobs/${jobId}`)
+  revalidatePath('/jobs')
+
+  return { success: true }
+}
+
+/**
+ * 删除职位
+ */
+export async function deleteJob(jobId: string) {
+  const supabase = await createClient()
+
+  // 1. 检查用户是否登录
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    return { error: '请先登录' }
+  }
+
+  // 2. 获取企业资料
+  const { data: profile } = await supabase
+    .from('employer_profiles')
+    .select('id')
+    .eq('user_id', user.id)
+    .single()
+
+  if (!profile) {
+    return { error: '未找到企业资料' }
+  }
+
+  // 3. 验证职位所有权
+  const { data: existingJob } = await supabase
+    .from('jobs')
+    .select('id')
+    .eq('id', jobId)
+    .eq('employer_id', profile.id)
+    .single()
+
+  if (!existingJob) {
+    return { error: '职位不存在或无权限删除' }
+  }
+
+  // 4. 删除职位
+  const { error: deleteError } = await supabase.from('jobs').delete().eq('id', jobId)
+
+  if (deleteError) {
+    console.error('删除职位失败:', deleteError)
+    return { error: '删除职位失败，请稍后重试' }
+  }
+
+  // 5. 重新验证相关页面
+  revalidatePath('/employer/jobs')
+  revalidatePath('/jobs')
+
+  return { success: true }
+}

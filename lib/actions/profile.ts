@@ -2,7 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
-import type { JobseekerProfileData } from '@/lib/validations/profile'
+import type { JobseekerProfileData, EmployerProfileData } from '@/lib/validations/profile'
 
 export async function updateJobseekerProfile(data: JobseekerProfileData) {
   const supabase = createClient()
@@ -88,3 +88,75 @@ export async function getJobseekerProfile() {
   }
 }
 
+/**
+ * 更新企业资料
+ */
+export async function updateEmployerProfile(data: EmployerProfileData) {
+  const supabase = await createClient()
+
+  // 获取当前用户
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser()
+  if (userError || !user) {
+    return { error: '未登录' }
+  }
+
+  // 更新 employer_profiles 表
+  const { error: profileError } = await supabase
+    .from('employer_profiles')
+    .update({
+      company_name: data.companyName,
+      company_name_cn: data.companyNameCn || null,
+      industry: data.industry,
+      company_size: data.companySize || null,
+      website: data.website || null,
+      location: data.location,
+      description: data.description || null,
+      contact_person: data.contactPerson,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('user_id', user.id)
+
+  if (profileError) {
+    console.error('更新企业资料失败:', profileError)
+    return { error: '更新企业资料失败' }
+  }
+
+  revalidatePath('/employer/profile')
+  revalidatePath('/dashboard')
+  return { success: true }
+}
+
+/**
+ * 获取企业资料
+ */
+export async function getEmployerProfile() {
+  const supabase = await createClient()
+
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser()
+  if (userError || !user) {
+    return { error: '未登录' }
+  }
+
+  // 获取企业资料
+  const { data: profileData, error: profileError } = await supabase
+    .from('employer_profiles')
+    .select('*')
+    .eq('user_id', user.id)
+    .single()
+
+  if (profileError) {
+    console.error('获取企业资料失败:', profileError)
+    return { error: '获取企业资料失败' }
+  }
+
+  return {
+    success: true,
+    data: profileData,
+  }
+}
