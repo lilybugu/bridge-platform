@@ -85,9 +85,11 @@ export default async function DashboardPage() {
                   <p className="mb-4 text-sm text-gray-600">
                     查找适合您的工作机会
                   </p>
-                  <Button className="w-full bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-600 hover:to-sky-700 shadow-md shadow-cyan-500/30">
-                    查看职位
-                  </Button>
+                  <Link href="/jobs">
+                    <Button className="w-full bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-600 hover:to-sky-700 shadow-md shadow-cyan-500/30">
+                      查看职位
+                    </Button>
+                  </Link>
                 </div>
               </Card>
 
@@ -101,9 +103,11 @@ export default async function DashboardPage() {
                   <p className="mb-4 text-sm text-gray-600">
                     查看您的申请状态
                   </p>
-                  <Button className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 shadow-md shadow-emerald-500/30">
-                    查看申请
-                  </Button>
+                  <Link href="/jobseeker/applications">
+                    <Button className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 shadow-md shadow-emerald-500/30">
+                      查看申请
+                    </Button>
+                  </Link>
                 </div>
               </Card>
             </>
@@ -119,9 +123,11 @@ export default async function DashboardPage() {
                   <p className="mb-4 text-sm text-gray-600">
                     完善公司信息，吸引优秀人才
                   </p>
-                  <Button className="w-full bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-600 hover:to-cyan-700 shadow-md shadow-teal-500/30">
-                    编辑资料
-                  </Button>
+                  <Link href="/employer/profile">
+                    <Button className="w-full bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-600 hover:to-cyan-700 shadow-md shadow-teal-500/30">
+                      编辑资料
+                    </Button>
+                  </Link>
                 </div>
               </Card>
 
@@ -135,9 +141,11 @@ export default async function DashboardPage() {
                   <p className="mb-4 text-sm text-gray-600">
                     发布新的招聘职位
                   </p>
-                  <Button className="w-full bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-600 hover:to-sky-700 shadow-md shadow-cyan-500/30">
-                    发布职位
-                  </Button>
+                  <Link href="/employer/jobs/new">
+                    <Button className="w-full bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-600 hover:to-sky-700 shadow-md shadow-cyan-500/30">
+                      发布职位
+                    </Button>
+                  </Link>
                 </div>
               </Card>
 
@@ -151,9 +159,11 @@ export default async function DashboardPage() {
                   <p className="mb-4 text-sm text-gray-600">
                     查看和管理求职申请
                   </p>
-                  <Button className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 shadow-md shadow-emerald-500/30">
-                    查看候选人
-                  </Button>
+                  <Link href="/employer/applications">
+                    <Button className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 shadow-md shadow-emerald-500/30">
+                      查看候选人
+                    </Button>
+                  </Link>
                 </div>
               </Card>
             </>
