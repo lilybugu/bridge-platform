@@ -71,25 +71,45 @@ export default function ProfilePage() {
       setIsLoading(true)
       setMessage(null)
 
+      console.log('=== 开始提交简历 ===')
       console.log('提交的数据:', data)
+      console.log('技能:', skills)
+      console.log('语言:', languages)
+      console.log('教育:', education)
+      console.log('经验:', experience)
 
       const result = await updateJobseekerProfile(data)
 
-      console.log('保存结果:', result)
+      console.log('=== 保存结果 ===')
+      console.log('result:', result)
 
       if (result.error) {
+        console.error('保存失败:', result.error)
         setMessage({ type: 'error', text: result.error })
         window.scrollTo({ top: 0, behavior: 'smooth' })
-      } else {
+        setIsLoading(false)
+        return // 不要跳转
+      }
+
+      if (result.success) {
+        console.log('保存成功！')
         setMessage({ type: 'success', text: '简历保存成功！' })
         window.scrollTo({ top: 0, behavior: 'smooth' })
-        setTimeout(() => router.push('/dashboard'), 1500)
+        setTimeout(() => {
+          console.log('跳转到 Dashboard')
+          router.push('/dashboard')
+        }, 1500)
+      } else {
+        console.error('未知错误：result 既没有 error 也没有 success')
+        setMessage({ type: 'error', text: '保存失败，请重试' })
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+        setIsLoading(false)
       }
     } catch (error) {
-      console.error('保存简历时出错:', error)
+      console.error('=== 保存简历时出错 ===')
+      console.error('错误:', error)
       setMessage({ type: 'error', text: '保存失败，请重试' })
       window.scrollTo({ top: 0, behavior: 'smooth' })
-    } finally {
       setIsLoading(false)
     }
   }

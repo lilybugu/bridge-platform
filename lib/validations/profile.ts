@@ -58,9 +58,9 @@ export const languageSchema = z.object({
 
 // 求职者资料验证
 export const jobseekerProfileSchema = z.object({
-  fullName: z.string().min(2, '姓名至少2个字符'),
-  nationality: z.string().min(2, '请输入国籍'),
-  location: z.string().min(2, '请输入所在地'),
+  fullName: z.string().min(1, '请输入姓名').min(2, '姓名至少2个字符'),
+  nationality: z.string().min(1, '请输入国籍').min(2, '国籍至少2个字符'),
+  location: z.string().min(1, '请输入所在地').min(2, '所在地至少2个字符'),
   phone: z.string().optional(),
   bio: z.string().max(500, '简介不超过500字').optional(),
   skills: z.array(z.string()).default([]),

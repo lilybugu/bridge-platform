@@ -107,7 +107,7 @@ export function JobManagementCard({ job }: JobManagementCardProps) {
             编辑职位
           </Link>
           <Link
-            href={`/employer/applications?job=${job.id}`}
+            href={`/employer/jobs/${job.id}/applications`}
             className="flex-1 px-4 py-2 text-center text-sm font-medium text-gray-600 hover:text-gray-700 hover:bg-gray-50 rounded-lg transition-colors border border-gray-200"
           >
             查看申请

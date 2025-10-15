@@ -93,9 +93,21 @@ export interface Application {
   updated_at: string
 }
 
-// 带职位信息的申请（用于申请列表展示）
+// 带职位信息的申请（用于求职者申请列表展示）
 export interface ApplicationWithJob extends Application {
   job: JobWithEmployer
+}
+
+// 带求职者信息的申请（用于企业候选人管理）
+export interface ApplicationWithJobseeker extends Application {
+  job: Job
+  jobseeker: JobseekerProfile & {
+    user: {
+      full_name: string
+      email: string
+      phone: string | null
+    }
+  }
 }
 
 // 带企业信息的职位（用于列表展示）

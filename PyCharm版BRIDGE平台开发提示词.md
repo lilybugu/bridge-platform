@@ -1262,10 +1262,11 @@ yarn install
   - [x] 发布职位页面（/employer/jobs/new）
   - [x] 编辑职位页面（/employer/jobs/[id]/edit）
   - [x] 职位管理列表（/employer/jobs）
-- [ ] 步骤13：候选人管理
-  - [ ] 申请列表（/employer/applications）
-  - [ ] 候选人详情查看
-  - [ ] 申请状态更新
+- [x] 步骤13：候选人管理 ✅ 已完成
+  - [x] 所有申请列表（/employer/applications）
+  - [x] 单个职位申请列表（/employer/jobs/[id]/applications）
+  - [x] 候选人卡片组件（显示详细信息）
+  - [x] 申请状态更新（待处理/已查看/已录用/未通过）
 
 ### 阶段三：培训系统（新增）
 - [ ] 步骤14：培训系统基础架构
@@ -1685,6 +1686,45 @@ yarn install
 - 表单验证和错误提示
 - 成功提示和页面跳转
 - 空状态提示
+
+---
+
+## 📝 开发日志
+
+### 2025-01-XX - 步骤13：候选人管理功能开发完成
+
+**新增文件：**
+1. `types/database.ts` - 添加 ApplicationWithJobseeker 类型
+2. `lib/actions/applications.ts` - 添加企业端 Server Actions
+   - `getEmployerApplications()` - 获取企业所有申请
+   - `getJobApplications(jobId)` - 获取特定职位的申请
+   - `updateApplicationStatus()` - 更新申请状态
+3. `components/candidate-card.tsx` - 候选人卡片组件
+4. `app/employer/applications/page.tsx` - 所有申请列表页面
+5. `app/employer/jobs/[id]/applications/page.tsx` - 单个职位申请列表页面
+6. `docs/步骤13-候选人管理功能测试指南.md` - 测试指南
+7. `docs/步骤13-候选人管理功能说明.md` - 功能说明文档
+
+**修改文件：**
+1. `components/job-management-card.tsx` - 更新"查看申请"按钮链接
+
+**功能特性：**
+- ✅ 企业查看所有职位的申请列表
+- ✅ 企业查看单个职位的申请列表
+- ✅ 显示候选人详细信息（教育、经验、技能等）
+- ✅ 查看求职信（可展开/收起）
+- ✅ 更新申请状态（待处理/已查看/已录用/未通过）
+- ✅ 统计卡片（按状态分类统计）
+- ✅ 权限验证（仅企业可访问，仅可操作自己的申请）
+- ✅ 响应式设计
+- ✅ 青绿色主题
+
+**技术亮点：**
+- 使用 JOIN 查询一次性获取所有需要的数据
+- 候选人信息从 users 和 jobseeker_profiles 两个表合并
+- 实时状态更新，无需刷新页面
+- 相对时间显示（如"3天前"）
+- 技能标签智能显示（最多8个，超出显示"+N"）
 
 ---
 
