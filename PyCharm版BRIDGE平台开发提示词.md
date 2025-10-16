@@ -1274,15 +1274,15 @@ yarn install
   - [ ] 扩展用户角色系统（支持 trainer）
   - [ ] 创建 TypeScript 类型定义
   - [ ] 创建表单验证 schemas
-- [ ] 步骤15：培训机构功能
-  - [ ] 培训机构注册流程
-  - [ ] 培训机构资料编辑（/trainer/profile）
-  - [ ] 培训机构 Dashboard（/trainer/dashboard）
-- [ ] 步骤16：课程管理
-  - [ ] 发布课程页面（/trainer/courses/new）
-  - [ ] 编辑课程页面（/trainer/courses/[id]/edit）
-  - [ ] 课程列表管理（/trainer/courses）
-  - [ ] 学员管理（/trainer/courses/[id]/students）
+- [x] 步骤15：培训机构功能 ✅
+  - [x] 培训机构注册流程
+  - [x] 培训机构资料编辑（/trainer/profile）
+  - [x] 培训机构 Dashboard（/trainer/dashboard）
+- [x] 步骤16：课程管理 ✅
+  - [x] 发布课程页面（/trainer/courses/new）
+  - [x] 编辑课程页面（/trainer/courses/[id]/edit）
+  - [x] 课程列表管理（/trainer/courses）
+  - [x] 学员管理（/trainer/courses/[id]/students）
 - [ ] 步骤17：课程浏览
   - [ ] 课程列表页面（/courses）
   - [ ] 课程详情页面（/courses/[id]）

@@ -18,6 +18,9 @@ export default function Home() {
             </div>
           </div>
           <div className="flex gap-3">
+            <Link href="/courses">
+              <Button variant="ghost" className="text-slate-700">培训课程</Button>
+            </Link>
             <Link href="/login">
               <Button variant="outline" className="border-slate-300">登录</Button>
             </Link>

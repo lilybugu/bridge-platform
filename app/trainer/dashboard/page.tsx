@@ -216,7 +216,7 @@ export default async function TrainerDashboardPage() {
                       )}
                     </div>
                   </div>
-                  <Link href={`/trainer/courses/${course.id}`}>
+                  <Link href={`/trainer/courses/${course.id}/edit`}>
                     <Button variant="outline" size="sm">
                       管理
                     </Button>
