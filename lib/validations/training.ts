@@ -97,14 +97,14 @@ export const trainingCourseSchema = z.object({
   }
 ).refine(
   (data) => {
-    // 如果是线下课程，必须有培训地点和时间安排
-    if (data.course_type === 'offline' && (!data.training_location || data.training_schedule.length === 0)) {
+    // 如果是线下课程，必须有培训地点
+    if (data.course_type === 'offline' && !data.training_location) {
       return false
     }
     return true
   },
   {
-    message: '线下课程必须提供培训地点和时间安排',
+    message: '线下课程必须提供培训地点',
     path: ['training_location'],
   }
 ).refine(
