@@ -169,6 +169,24 @@ export default async function DashboardPage() {
                   </Link>
                 </div>
               </Card>
+
+              <Card className="group relative overflow-hidden border-0 p-6 shadow-lg transition-all hover:shadow-xl">
+                <div className="absolute right-0 top-0 h-24 w-24 rounded-full bg-gradient-to-br from-green-400/20 to-teal-400/20 blur-2xl"></div>
+                <div className="relative">
+                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-green-100 text-2xl">
+                    📊
+                  </div>
+                  <h3 className="mb-2 text-lg font-semibold text-gray-900">学习报告</h3>
+                  <p className="mb-4 text-sm text-gray-600">
+                    查看学习进度和求职效果
+                  </p>
+                  <Link href="/jobseeker/analytics">
+                    <Button className="w-full bg-gradient-to-r from-green-500 to-teal-600 hover:from-green-600 hover:to-teal-700 shadow-md shadow-green-500/30">
+                      查看报告
+                    </Button>
+                  </Link>
+                </div>
+              </Card>
             </>
           ) : (
             <>
@@ -221,6 +239,24 @@ export default async function DashboardPage() {
                   <Link href="/employer/applications">
                     <Button className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 shadow-md shadow-emerald-500/30">
                       查看候选人
+                    </Button>
+                  </Link>
+                </div>
+              </Card>
+
+              <Card className="group relative overflow-hidden border-0 p-6 shadow-lg transition-all hover:shadow-xl">
+                <div className="absolute right-0 top-0 h-24 w-24 rounded-full bg-gradient-to-br from-indigo-400/20 to-purple-400/20 blur-2xl"></div>
+                <div className="relative">
+                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-indigo-100 text-2xl">
+                    📊
+                  </div>
+                  <h3 className="mb-2 text-lg font-semibold text-gray-900">招聘分析</h3>
+                  <p className="mb-4 text-sm text-gray-600">
+                    查看招聘效果和候选人质量
+                  </p>
+                  <Link href="/employer/analytics">
+                    <Button className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 shadow-md shadow-indigo-500/30">
+                      查看分析
                     </Button>
                   </Link>
                 </div>

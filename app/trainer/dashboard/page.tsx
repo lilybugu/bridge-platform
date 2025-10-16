@@ -13,6 +13,7 @@ import {
   Settings,
   Building2,
   GraduationCap,
+  BarChart3,
 } from 'lucide-react'
 
 export default async function TrainerDashboardPage() {
@@ -260,6 +261,22 @@ export default async function TrainerDashboardPage() {
           </Card>
 
           <Card className="p-6">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100">
+              <BarChart3 className="h-6 w-6 text-blue-600" />
+            </div>
+            <h3 className="mb-2 font-semibold text-gray-900">数据统计</h3>
+            <p className="mb-4 text-sm text-gray-600">
+              查看课程数据和学员统计
+            </p>
+            <Link href="/trainer/analytics">
+              <Button variant="outline" size="sm" className="w-full">
+                查看统计
+              </Button>
+            </Link>
+          </Card>
+
+          {/* 证书管理 - 步骤19已跳过，暂时隐藏 */}
+          {/* <Card className="p-6">
             <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100">
               <Award className="h-6 w-6 text-amber-600" />
             </div>
@@ -272,7 +289,7 @@ export default async function TrainerDashboardPage() {
                 管理证书
               </Button>
             </Link>
-          </Card>
+          </Card> */}
         </div>
       </div>
     </div>
