@@ -1283,11 +1283,11 @@ yarn install
   - [x] 编辑课程页面（/trainer/courses/[id]/edit）
   - [x] 课程列表管理（/trainer/courses）
   - [x] 学员管理（/trainer/courses/[id]/students）
-- [ ] 步骤17：课程浏览
-  - [ ] 课程列表页面（/courses）
-  - [ ] 课程详情页面（/courses/[id]）
-  - [ ] 课程搜索和筛选
-  - [ ] 课程注册功能
+- [x] 步骤17：课程浏览 ✅
+  - [x] 课程列表页面（/courses）
+  - [x] 课程详情页面（/courses/[id]）
+  - [x] 课程搜索和筛选
+  - [x] 课程报名功能
 - [ ] 步骤18：学习功能
   - [ ] 我的课程列表（/jobseeker/courses）
   - [ ] 线上课程学习页面（/jobseeker/courses/[id]/learn）

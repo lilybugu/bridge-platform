@@ -115,6 +115,42 @@ export default async function DashboardPage() {
                   </Link>
                 </div>
               </Card>
+
+              <Card className="group relative overflow-hidden border-0 p-6 shadow-lg transition-all hover:shadow-xl">
+                <div className="absolute right-0 top-0 h-24 w-24 rounded-full bg-gradient-to-br from-purple-400/20 to-indigo-400/20 blur-2xl"></div>
+                <div className="relative">
+                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-purple-100 text-2xl">
+                    🎓
+                  </div>
+                  <h3 className="mb-2 text-lg font-semibold text-gray-900">我的课程</h3>
+                  <p className="mb-4 text-sm text-gray-600">
+                    查看已报名的培训课程
+                  </p>
+                  <Link href="/jobseeker/courses">
+                    <Button className="w-full bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 shadow-md shadow-purple-500/30">
+                      查看课程
+                    </Button>
+                  </Link>
+                </div>
+              </Card>
+
+              <Card className="group relative overflow-hidden border-0 p-6 shadow-lg transition-all hover:shadow-xl">
+                <div className="absolute right-0 top-0 h-24 w-24 rounded-full bg-gradient-to-br from-amber-400/20 to-orange-400/20 blur-2xl"></div>
+                <div className="relative">
+                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-amber-100 text-2xl">
+                    📚
+                  </div>
+                  <h3 className="mb-2 text-lg font-semibold text-gray-900">培训课程</h3>
+                  <p className="mb-4 text-sm text-gray-600">
+                    浏览所有可用的培训课程
+                  </p>
+                  <Link href="/courses">
+                    <Button className="w-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 shadow-md shadow-amber-500/30">
+                      浏览课程
+                    </Button>
+                  </Link>
+                </div>
+              </Card>
             </>
           ) : (
             <>

@@ -10,14 +10,19 @@ import {
   Users,
   GraduationCap,
   DollarSign,
+  ArrowLeft,
 } from 'lucide-react'
 import { CourseFilters } from '@/components/course-filters'
+import { getCurrentUser } from '@/lib/actions/auth'
 
 export default async function CoursesPage({
   searchParams,
 }: {
   searchParams: { [key: string]: string | string[] | undefined }
 }) {
+  // 获取当前用户（如果已登录）
+  const user = await getCurrentUser()
+
   // 解析搜索参数
   const filters = {
     search: searchParams.search as string | undefined,
@@ -42,6 +47,21 @@ export default async function CoursesPage({
       {/* 顶部横幅 */}
       <div className="bg-gradient-to-r from-teal-500 to-cyan-600 text-white">
         <div className="container mx-auto px-4 py-12">
+          {/* 返回按钮 */}
+          {user && (
+            <div className="mb-4">
+              <Link href="/dashboard">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="gap-2 text-white hover:bg-white/20 hover:text-white"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                  返回Dashboard
+                </Button>
+              </Link>
+            </div>
+          )}
           <h1 className="mb-4 text-4xl font-bold">培训课程</h1>
           <p className="text-lg text-white/90">
             提升技能，获得认证，找到更好的工作机会
