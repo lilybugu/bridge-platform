@@ -12,6 +12,11 @@ export default async function DashboardPage() {
     redirect('/login')
   }
 
+  // 根据用户类型重定向到对应的 Dashboard
+  if (user.user_type === 'trainer') {
+    redirect('/trainer/dashboard')
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-teal-50 to-cyan-50">
       {/* 顶部导航栏 */}

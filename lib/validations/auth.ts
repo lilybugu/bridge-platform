@@ -15,7 +15,7 @@ export const registerSchema = z.object({
   confirmPassword: z.string(),
   fullName: z.string().min(2, '姓名至少2个字符'),
   phone: z.string().optional(),
-  userType: z.enum(['jobseeker', 'employer'], {
+  userType: z.enum(['jobseeker', 'employer', 'trainer'], {
     required_error: '请选择用户类型',
   }),
 }).refine((data) => data.password === data.confirmPassword, {

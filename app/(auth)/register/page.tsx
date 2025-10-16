@@ -105,6 +105,7 @@ export default function RegisterPage() {
                     <SelectContent>
                       <SelectItem value="jobseeker">求职者（巴西）</SelectItem>
                       <SelectItem value="employer">企业HR（中国）</SelectItem>
+                      <SelectItem value="trainer">培训机构</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />

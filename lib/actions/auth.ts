@@ -61,7 +61,7 @@ export async function register(formData: RegisterFormData) {
     if (profileError) {
       return { error: '创建求职者资料失败: ' + profileError.message }
     }
-  } else {
+  } else if (formData.userType === 'employer') {
     const { error: profileError } = await supabase.from('employer_profiles').insert({
       user_id: authData.user.id,
       company_name: '', // 需要后续完善
@@ -69,10 +69,24 @@ export async function register(formData: RegisterFormData) {
     if (profileError) {
       return { error: '创建企业资料失败: ' + profileError.message }
     }
+  } else if (formData.userType === 'trainer') {
+    const { error: profileError } = await supabase.from('trainer_profiles').insert({
+      user_id: authData.user.id,
+      organization_name: formData.fullName || '', // 使用 fullName 作为初始机构名称
+    })
+    if (profileError) {
+      return { error: '创建培训机构资料失败: ' + profileError.message }
+    }
   }
 
   revalidatePath('/', 'layout')
-  redirect('/dashboard')
+
+  // 根据用户类型跳转到对应的 Dashboard
+  if (formData.userType === 'trainer') {
+    redirect('/trainer/dashboard')
+  } else {
+    redirect('/dashboard')
+  }
 }
 
 // 登出
