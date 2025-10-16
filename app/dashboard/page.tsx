@@ -151,6 +151,24 @@ export default async function DashboardPage() {
                   </Link>
                 </div>
               </Card>
+
+              <Card className="group relative overflow-hidden border-0 p-6 shadow-lg transition-all hover:shadow-xl">
+                <div className="absolute right-0 top-0 h-24 w-24 rounded-full bg-gradient-to-br from-pink-400/20 to-rose-400/20 blur-2xl"></div>
+                <div className="relative">
+                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-pink-100 text-2xl">
+                    ✨
+                  </div>
+                  <h3 className="mb-2 text-lg font-semibold text-gray-900">智能推荐</h3>
+                  <p className="mb-4 text-sm text-gray-600">
+                    基于技能和认证的职位推荐
+                  </p>
+                  <Link href="/jobseeker/recommendations">
+                    <Button className="w-full bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700 shadow-md shadow-pink-500/30">
+                      查看推荐
+                    </Button>
+                  </Link>
+                </div>
+              </Card>
             </>
           ) : (
             <>

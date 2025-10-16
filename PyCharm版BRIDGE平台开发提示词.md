@@ -1288,12 +1288,13 @@ yarn install
   - [x] 课程详情页面（/courses/[id]）
   - [x] 课程搜索和筛选
   - [x] 课程报名功能
-- [ ] 步骤18：学习功能
-  - [ ] 我的课程列表（/jobseeker/courses）
-  - [ ] 线上课程学习页面（/jobseeker/courses/[id]/learn）
-  - [ ] 学习进度跟踪
-  - [ ] 课程资料下载
-- [ ] 步骤19：测试与认证
+- [x] 步骤18：学习功能 ✅
+  - [x] 我的课程列表（/jobseeker/courses）
+  - [x] 线上课程学习页面（/jobseeker/courses/[id]/learn）
+  - [x] 学习进度跟踪
+  - [x] 课程资料下载
+  - [x] 视频播放支持（YouTube/Vimeo/Bilibili）
+- [ ] 步骤19：测试与认证（⏸️ 暂时跳过，后续补充）
   - [ ] 测试题目管理（/trainer/courses/[id]/assessments）
   - [ ] 在线测试页面（/jobseeker/courses/[id]/test）
   - [ ] 自动评分系统
