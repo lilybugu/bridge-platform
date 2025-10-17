@@ -1306,10 +1306,10 @@ yarn install
   - [x] 推荐列表页面（/jobseeker/recommendations）
   - [x] 推荐卡片组件
   - [x] 刷新推荐功能
-- [ ] 步骤21：数据分析
-  - [ ] 培训机构数据统计
-  - [ ] 求职者学习报告
-  - [ ] 企业招聘效果分析
+- [x] 步骤21：数据分析 ✅
+  - [x] 培训机构数据统计（/trainer/analytics）
+  - [x] 求职者学习报告（/jobseeker/analytics）
+  - [x] 企业招聘效果分析（/employer/analytics）
 
 ### 阶段四：部署与优化
 - [ ] 步骤22：Vercel部署
