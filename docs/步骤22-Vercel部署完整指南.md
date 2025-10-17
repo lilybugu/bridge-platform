@@ -87,8 +87,10 @@ module.exports = nextConfig
 2. 选择您的项目
 3. 点击左侧 **Settings** → **API**
 4. 复制以下信息：
-   - `Project URL` → 这是 `NEXT_PUBLIC_SUPABASE_URL`
+   - `Project URL` → 这是 `NEXT_PUBLIC_SUPABASE_URL`   
+   https://xfgwwlzduiypqtlbd.supabase.co
    - `anon public` → 这是 `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhmemd3dWx6ZHVqeHB4bGl0ZG9mIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjAzNzQwMTIsImV4cCI6MjA3NTk1MDAxMn0.5TXMeGWOwE0cqoB_VT8ZUICfP316cPBRmWTTjS2hMP4
 
 ---
 

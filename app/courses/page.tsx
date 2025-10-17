@@ -18,24 +18,27 @@ import { getCurrentUser } from '@/lib/actions/auth'
 export default async function CoursesPage({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined }
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }) {
   // 获取当前用户（如果已登录）
   const user = await getCurrentUser()
 
+  // Await searchParams (Next.js 15 requirement)
+  const params = await searchParams
+
   // 解析搜索参数
   const filters = {
-    search: searchParams.search as string | undefined,
-    courseType: searchParams.type as 'online' | 'offline' | 'hybrid' | undefined,
-    difficultyLevel: searchParams.difficulty as
+    search: params.search as string | undefined,
+    courseType: params.type as 'online' | 'offline' | 'hybrid' | undefined,
+    difficultyLevel: params.difficulty as
       | 'beginner'
       | 'intermediate'
       | 'advanced'
       | undefined,
-    skills: searchParams.skills
-      ? Array.isArray(searchParams.skills)
-        ? searchParams.skills
-        : [searchParams.skills]
+    skills: params.skills
+      ? Array.isArray(params.skills)
+        ? params.skills
+        : [params.skills]
       : undefined,
   }
 

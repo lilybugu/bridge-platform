@@ -17,8 +17,11 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
+import { useI18n } from '@/lib/i18n/context'
+import { LanguageSwitcher } from '@/components/language-switcher'
 
 export default function LoginPage() {
+  const { t } = useI18n()
   const [error, setError] = useState<string>('')
   const [isLoading, setIsLoading] = useState(false)
 
@@ -50,13 +53,17 @@ export default function LoginPage() {
         throw err
       }
       // 其他错误才显示错误提示
-      setError('登录失败，请重试')
+      setError(t.auth.login.error)
       setIsLoading(false)
     }
   }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-teal-500 via-cyan-500 to-teal-600 p-4">
+      {/* 语言切换器 */}
+      <div className="absolute top-4 right-4 z-10">
+        <LanguageSwitcher />
+      </div>
       {/* 背景装饰 */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute -left-4 top-0 h-72 w-72 rounded-full bg-teal-400/30 blur-3xl"></div>
@@ -71,8 +78,8 @@ export default function LoginPage() {
               B
             </div>
           </div>
-          <h1 className="text-3xl font-bold text-gray-900">欢迎回来</h1>
-          <p className="mt-2 text-gray-600">登录到 BRIDGE 招聘平台</p>
+          <h1 className="text-3xl font-bold text-gray-900">{t.auth.login.title}</h1>
+          <p className="mt-2 text-gray-600">{t.auth.login.subtitle}</p>
         </div>
 
         <Form {...form}>
@@ -82,11 +89,11 @@ export default function LoginPage() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>邮箱</FormLabel>
+                  <FormLabel>{t.auth.login.email}</FormLabel>
                   <FormControl>
                     <Input
                       type="email"
-                      placeholder="your@email.com"
+                      placeholder={t.auth.login.emailPlaceholder}
                       {...field}
                     />
                   </FormControl>
@@ -100,11 +107,11 @@ export default function LoginPage() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>密码</FormLabel>
+                  <FormLabel>{t.auth.login.password}</FormLabel>
                   <FormControl>
                     <Input
                       type="password"
-                      placeholder="••••••••"
+                      placeholder={t.auth.login.passwordPlaceholder}
                       {...field}
                     />
                   </FormControl>
@@ -124,24 +131,24 @@ export default function LoginPage() {
               className="w-full bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-600 hover:to-cyan-700 text-white shadow-lg shadow-teal-500/30"
               disabled={isLoading}
             >
-              {isLoading ? '登录中...' : '登录'}
+              {isLoading ? t.auth.login.loggingIn : t.auth.login.loginButton}
             </Button>
           </form>
         </Form>
 
         <div className="mt-6 text-center text-sm">
-          <span className="text-gray-600">还没有账号？</span>{' '}
+          <span className="text-gray-600">{t.auth.login.noAccount}</span>{' '}
           <Link
             href="/register"
             className="font-medium text-teal-600 hover:text-teal-700 hover:underline"
           >
-            立即注册
+            {t.auth.login.registerLink}
           </Link>
         </div>
 
         <div className="mt-8 border-t border-gray-200 pt-6">
           <p className="text-center text-xs text-gray-500">
-            连接中国企业与巴西人才的专业招聘平台
+            {t.auth.login.footer}
           </p>
         </div>
       </Card>
